@@ -1,0 +1,166 @@
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const passo = (p) => (p.unidade === "kg" ? 0.5 : 1);
+  const fmtQtd = (p, q) => (p.unidade === "kg" ? `${String(q).replace(".", ",")} kg` : `${q} un`);
+  const icone = (p) => (CATEGORIAS.find((c) => c.id === p.categoria) || {}).icone || "🥩";
+  const foto = (p) => (p.imagem ? `<img src="${p.imagem}" alt="${p.nome}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${icone(p)}'))">` : icone(p));
+  const porId = (id) => PRODUTOS.find((p) => p.id === id);
+
+  // ---------- Estado ----------
+  let carrinho = {};
+  try { carrinho = JSON.parse(localStorage.getItem("gr_carrinho")) || {}; } catch (e) {}
+  for (const id in carrinho) if (!porId(+id)) delete carrinho[id];
+  let categoria = "todos";
+  let busca = "";
+  const salvar = () => { try { localStorage.setItem("gr_carrinho", JSON.stringify(carrinho)); } catch (e) {} };
+
+  // ---------- Textos da loja ----------
+  document.title = `${LOJA.nome} | Loja Online`;
+  $("#nomeLoja").textContent = LOJA.nome;
+  $("#slogan").textContent = LOJA.slogan;
+  $("#rodapeNome").textContent = LOJA.nome;
+  $("#rodapeCidade").textContent = LOJA.cidade;
+  $("#linkInsta").href = LOJA.instagram;
+  $("#campoPagamento").innerHTML = LOJA.pagamentos.map((p) => `<option>${p}</option>`).join("");
+
+  // ---------- Categorias ----------
+  const cats = [{ id: "todos", nome: "Todos", icone: "🛒" }, ...CATEGORIAS];
+  const navCat = $("#categorias");
+  navCat.innerHTML = cats.map((c) => `<button class="cat" data-cat="${c.id}"><i>${c.icone}</i>${c.nome}</button>`).join("");
+  navCat.addEventListener("click", (e) => {
+    const b = e.target.closest(".cat"); if (!b) return;
+    categoria = b.dataset.cat; render();
+  });
+  $("#busca").addEventListener("input", (e) => { busca = e.target.value.trim().toLowerCase(); render(); });
+
+  // ---------- Cards ----------
+  const card = (p) => {
+    const q = carrinho[p.id];
+    return `<article class="card" data-id="${p.id}">
+      <div class="thumb">${foto(p)}</div>
+      <div class="card-corpo">
+        <h4>${p.nome}</h4>
+        <div class="card-rodape">
+          <span class="preco">${brl(p.preco)}<small>/${p.unidade}</small></span>
+          <button class="add ${q ? "no-carrinho" : ""}" data-add="${p.id}" aria-label="Adicionar">${q ? (p.unidade === "kg" ? String(q).replace(".", ",") : q) : "+"}</button>
+        </div>
+      </div></article>`;
+  };
+
+  function render() {
+    navCat.querySelectorAll(".cat").forEach((b) => b.classList.toggle("ativo", b.dataset.cat === categoria));
+    const filtrados = PRODUTOS.filter((p) =>
+      (categoria === "todos" || p.categoria === categoria) && (!busca || p.nome.toLowerCase().includes(busca)));
+    $("#lista").innerHTML = filtrados.map(card).join("");
+    $("#vazio").hidden = filtrados.length > 0;
+    const filtrando = categoria !== "todos" || busca;
+    $("#secDestaques").hidden = filtrando;
+    $("#destaques").innerHTML = PRODUTOS.filter((p) => p.destaque).map(card).join("");
+    $("#tituloLista").textContent = busca ? `Resultados para "${busca}"`
+      : categoria === "todos" ? "Todos os produtos" : cats.find((c) => c.id === categoria).nome;
+    renderCarrinho();
+  }
+
+  document.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-add]");
+    if (add) { e.stopPropagation(); const p = porId(+add.dataset.add); alterar(p, passo(p) * (p.unidade === "kg" ? 2 : 1), !carrinho[p.id]); return; }
+    const c = e.target.closest(".card");
+    if (c) abrirProduto(porId(+c.dataset.id));
+  });
+
+  // Adiciona/remove (no "+" rápido: 1 kg ou 1 un na primeira vez, depois passo normal)
+  function alterar(p, delta, primeira) {
+    const atual = carrinho[p.id] || 0;
+    let novo = primeira ? delta : atual + (delta > 0 ? passo(p) : -passo(p));
+    novo = Math.round(novo * 10) / 10;
+    if (novo <= 0) delete carrinho[p.id]; else carrinho[p.id] = novo;
+    salvar(); render();
+  }
+
+  // ---------- Modal produto ----------
+  let mp = null, mpQtd = 1;
+  function abrirProduto(p) {
+    mp = p; mpQtd = carrinho[p.id] || (p.unidade === "kg" ? 1 : 1);
+    $("#mpImg").innerHTML = foto(p);
+    $("#mpTag").textContent = p.destaque ? "Mais vendido" : "";
+    $("#mpNome").textContent = p.nome;
+    $("#mpPreco").textContent = `${brl(p.preco)} / ${p.unidade}`;
+    $("#mpDesc").textContent = p.descricao || "";
+    atualizaMp(); abrir("#modalProduto");
+  }
+  function atualizaMp() {
+    $("#mpQtd").textContent = fmtQtd(mp, mpQtd);
+    $("#mpAdd").textContent = `${carrinho[mp.id] ? "Atualizar" : "Adicionar"} · ${brl(mp.preco * mpQtd)}`;
+  }
+  $("#mpMenos").onclick = () => { mpQtd = Math.max(passo(mp), Math.round((mpQtd - passo(mp)) * 10) / 10); atualizaMp(); };
+  $("#mpMais").onclick = () => { mpQtd = Math.round((mpQtd + passo(mp)) * 10) / 10; atualizaMp(); };
+  $("#mpAdd").onclick = () => { carrinho[mp.id] = mpQtd; salvar(); render(); fechar(); };
+
+  // ---------- Carrinho ----------
+  const total = () => Object.entries(carrinho).reduce((s, [id, q]) => s + porId(+id).preco * q, 0);
+
+  function renderCarrinho() {
+    const ids = Object.keys(carrinho);
+    $("#abrirCarrinho").hidden = ids.length === 0;
+    $("#fabQtd").textContent = ids.length;
+    $("#fabTotal").textContent = brl(total());
+    $("#total").textContent = brl(total());
+    $("#itens").innerHTML = ids.map((id) => {
+      const p = porId(+id), q = carrinho[id];
+      return `<li class="item">
+        <div class="mini">${foto(p)}</div>
+        <div class="item-info"><b>${p.nome}</b><small>${brl(p.preco)}/${p.unidade} · ${brl(p.preco * q)}</small></div>
+        <div class="qtd"><button data-menos="${id}">−</button><span>${fmtQtd(p, q)}</span><button data-mais="${id}">+</button></div>
+      </li>`;
+    }).join("");
+    if (!ids.length && !$("#modalCarrinho").hidden) fechar();
+  }
+  $("#itens").addEventListener("click", (e) => {
+    const m = e.target.closest("[data-menos]"), M = e.target.closest("[data-mais]");
+    if (m) alterar(porId(+m.dataset.menos), -1);
+    if (M) alterar(porId(+M.dataset.mais), 1);
+  });
+  $("#abrirCarrinho").onclick = () => abrir("#modalCarrinho");
+
+  const form = $("#formPedido");
+  const syncTipo = () => {
+    const entrega = form.tipo.value === "Entrega";
+    $("#campoEndereco").hidden = !entrega;
+    $("#campoEndereco").required = entrega;
+  };
+  form.addEventListener("change", syncTipo); syncTipo();
+  try { const d = JSON.parse(localStorage.getItem("gr_cliente")) || {}; form.nome.value = d.nome || ""; form.endereco.value = d.endereco || ""; } catch (e) {}
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form));
+    try { localStorage.setItem("gr_cliente", JSON.stringify({ nome: f.nome, endereco: f.endereco })); } catch (err) {}
+    const linhas = Object.entries(carrinho).map(([id, q]) => {
+      const p = porId(+id);
+      return `• ${fmtQtd(p, q)} - ${p.nome} (${brl(p.preco * q)})`;
+    });
+    const msg = [
+      `*Novo pedido - ${LOJA.nome}*`, "",
+      ...linhas, "",
+      `*Total estimado:* ${brl(total())}`,
+      f.tipo === "Entrega" ? `Taxa de entrega: ${LOJA.taxaEntrega ? brl(LOJA.taxaEntrega) : "a combinar"}` : null,
+      "",
+      `*Nome:* ${f.nome}`,
+      `*${f.tipo}*${f.tipo === "Entrega" ? `: ${f.endereco}` : ""}`,
+      `*Pagamento:* ${f.pagamento}`,
+      f.obs ? `*Obs:* ${f.obs}` : null,
+    ].filter((l) => l !== null).join("\n");
+    window.open(`https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  });
+
+  // ---------- Modais ----------
+  function abrir(sel) { $(sel).hidden = false; document.body.style.overflow = "hidden"; }
+  function fechar() { document.querySelectorAll(".overlay").forEach((o) => (o.hidden = true)); document.body.style.overflow = ""; }
+  document.querySelectorAll(".overlay").forEach((o) => o.addEventListener("click", (e) => {
+    if (e.target === o || e.target.closest("[data-fechar]")) fechar();
+  }));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && fechar());
+
+  render();
+})();
