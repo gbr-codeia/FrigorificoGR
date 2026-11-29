@@ -34,19 +34,20 @@
   <main class="wrap conteudo">
     <nav class="categorias" id="categorias"></nav>
 
-    <section class="banner">
+    <section class="banner" id="banner">
       <div>
         <h1>Catálogo<br>de Kits</h1>
         <p id="bannerEntrega">Entrega grátis para toda Goiânia*</p>
-        <a href="#secKits" class="btn-claro">Ver kits →</a>
+        <a href="#secKits" class="btn-claro" id="verKits">Ver kits →</a>
       </div>
       <span class="selo"><small>DESDE</small><span id="bannerDesde">2010</span></span>
     </section>
 
-    <section id="secKits">
+    <section id="secKits" hidden>
       <div class="titulo-sec"><h2>Kits GR</h2><span class="sub">Economize levando o kit</span></div>
       <div id="kitDestaque"></div>
       <div class="kits-grade" id="kits"></div>
+      <p class="vazio" id="vazioKits" hidden>Nenhum kit encontrado.</p>
     </section>
 
     <section id="secDestaques">

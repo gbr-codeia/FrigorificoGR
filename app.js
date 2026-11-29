@@ -45,6 +45,11 @@
   navCat.addEventListener("click", (e) => {
     const b = e.target.closest(".cat"); if (!b) return;
     categoria = b.dataset.cat; render();
+    if (categoria === "kits") navCat.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("#verKits").addEventListener("click", (e) => {
+    e.preventDefault(); categoria = "kits"; render();
+    navCat.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("#busca").addEventListener("input", (e) => { busca = e.target.value.trim().toLowerCase(); render(); });
 
@@ -87,14 +92,16 @@
     navCat.querySelectorAll(".cat").forEach((b) => b.classList.toggle("ativo", b.dataset.cat === categoria));
     const casa = (p) => !busca || [p.nome, ...(p.itens || [])].join(" ").toLowerCase().includes(busca);
     const kits = KITS_.filter(casa);
-    const mostraKits = (categoria === "todos" || categoria === "kits") && kits.length > 0;
+    const mostraKits = categoria === "kits"; // kits só aparecem na aba "Kits"
     $("#secKits").hidden = !mostraKits;
-    const dest = !busca && categoria === "todos" ? kits.find((k) => k.destaque) : null;
+    const dest = !busca ? kits.find((k) => k.destaque) : null;
     $("#kitDestaque").innerHTML = dest ? kitDestaque(dest) : "";
     $("#kits").innerHTML = kits.filter((k) => k !== dest).map(kitCard).join("");
     const filtrados = PRODUTOS.filter((p) => (categoria === "todos" || p.categoria === categoria) && casa(p));
     $("#lista").innerHTML = filtrados.map(card).join("");
-    $("#produtos").hidden = categoria === "kits" || (filtrados.length === 0 && mostraKits);
+    $("#produtos").hidden = mostraKits;
+    $("#banner").hidden = mostraKits;
+    $("#vazioKits").hidden = !mostraKits || kits.length > 0;
     $("#vazio").hidden = filtrados.length > 0;
     const filtrando = categoria !== "todos" || busca;
     $("#secDestaques").hidden = filtrando;
