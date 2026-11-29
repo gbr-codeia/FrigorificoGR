@@ -26,6 +26,9 @@
   $("#rodapeNome").textContent = LOJA.nome;
   $("#rodapeCidade").textContent = LOJA.cidade;
   $("#linkInsta").href = LOJA.instagram;
+  const comCredito = PRODUTOS.filter((p) => p.imagem && p.credito);
+  $("#creditos").hidden = !comCredito.length;
+  $("#listaCreditos").innerHTML = comCredito.map((p) => `<li>${p.nome}: ${p.credito}</li>`).join("");
   $("#campoPagamento").innerHTML = LOJA.pagamentos.map((p) => `<option>${p}</option>`).join("");
 
   // ---------- Categorias ----------

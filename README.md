@@ -14,3 +14,10 @@ Produto sem foto mostra um ícone.
 
 ## Publicar (grátis)
 Arraste a pasta para o **Netlify Drop** (app.netlify.com/drop), ou use Vercel / GitHub Pages.
+
+## Peso
+Produtos em `kg` têm atalhos (250 g, 500 g, 1 kg, 1,5 kg, 2 kg) e um campo para digitar os gramas.
+
+## Créditos das fotos de exemplo
+As fotos em `img/` vêm do Wikimedia Commons, com licenças livres. O autor e a licença de cada uma
+estão no campo `credito` do `config.js` e aparecem no rodapé. Ao trocar por fotos próprias, apague o `credito`.

@@ -146,3 +146,9 @@ svg { width: 22px; height: 22px; flex-shrink: 0; }
 .gramas-campo:focus-within { border-color: var(--vinho); }
 .gramas-campo input { flex: 1; border: 0; outline: 0; background: transparent; padding: 12px 0; font-size: 15px; min-width: 0; }
 .gramas-campo b { color: var(--suave); font-weight: 600; }
+
+/* Créditos */
+.creditos { margin-top: 10px; font-size: 11px; }
+.creditos summary { cursor: pointer; }
+.creditos ul { list-style: none; margin: 6px 0; line-height: 1.6; }
+.gramas-campo input:focus-visible { outline: none; }
