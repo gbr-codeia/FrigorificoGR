@@ -47,6 +47,22 @@
     categoria = b.dataset.cat; render();
     if (categoria === "kits") navCat.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  // Balão chamando para o catálogo de kits
+  const balao = $("#balaoKits");
+  if (KITS_.length) {
+    $("#balaoPreco").textContent = brl(Math.min(...KITS_.map((k) => k.preco)));
+    balao.querySelector("b").nextSibling.textContent = ` ${KITS_.length} kits a partir de `;
+  }
+  const posicionaSeta = () => {
+    const chip = navCat.querySelector('[data-cat="kits"] i'); if (!chip || balao.hidden) return;
+    const c = chip.getBoundingClientRect(), b = balao.getBoundingClientRect();
+    const x = Math.min(Math.max(c.left + c.width / 2 - b.left, 24), b.width - 24);
+    $("#balaoSeta").style.left = `${x}px`;
+  };
+  navCat.addEventListener("scroll", posicionaSeta, { passive: true });
+  addEventListener("resize", posicionaSeta);
+  balao.addEventListener("click", () => { categoria = "kits"; render(); navCat.scrollIntoView({ behavior: "smooth", block: "start" }); });
+
   $("#verKits").addEventListener("click", (e) => {
     e.preventDefault(); categoria = "kits"; render();
     navCat.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -101,6 +117,8 @@
     $("#lista").innerHTML = filtrados.map(card).join("");
     $("#produtos").hidden = mostraKits;
     $("#banner").hidden = mostraKits;
+    $("#balaoKits").hidden = mostraKits || !KITS_.length;
+    requestAnimationFrame(posicionaSeta);
     $("#vazioKits").hidden = !mostraKits || kits.length > 0;
     $("#vazio").hidden = filtrados.length > 0;
     const filtrando = categoria !== "todos" || busca;
