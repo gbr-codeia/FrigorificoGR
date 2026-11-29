@@ -3,15 +3,28 @@
 // =====================================================
 const LOJA = {
   nome: "Frigorífico GR",
-  slogan: "Qualidade, variedade e o melhor preço.",
+  slogan: "Carnes selecionadas com preço de atacado.",
   desde: "2010",
   // Número do WhatsApp com DDI + DDD, só números (ex: 5511999999999)
-  whatsapp: "5500000000000",
+  whatsapp: "556232531135",
   instagram: "https://www.instagram.com/frigorificogr",
   cidade: "Goiânia",
   taxaEntrega: 0, // 0 = usa o texto abaixo
   textoEntrega: "grátis para toda Goiânia (consulte condições)",
   pagamentos: ["Pix", "Dinheiro", "Cartão (na entrega)"],
+
+  // Informações da loja (seção "Sobre o açougue")
+  sobre: "Carnes selecionadas, produtos de qualidade e preço de atacado para o seu dia a dia e churrasco!",
+  tambemTemos: "Farinha, sal de parrilha, queijo coalho, provolone, temperos, torresmo, carvão e muito mais!",
+  diferenciais: ["Embalamos a vácuo sem custo adicional", "Estacionamento próprio", "Entregas via Uber Moto"],
+  endereco: "Av. T-9, Qd 521 Lt 07/08, nº 2116 – Jardim América, Goiânia - GO, 74255-220",
+  telefone: "(62) 3253-1135",
+  celular: "(62) 99395-3635",
+  // dias: 0 = domingo, 1 = segunda ... 6 = sábado (horário de Goiânia)
+  horarios: [
+    { texto: "Segunda a sábado", dias: [1, 2, 3, 4, 5, 6], abre: "07:00", fecha: "19:00" },
+    { texto: "Domingo", dias: [0], abre: "08:00", fecha: "13:00" },
+  ],
 };
 
 // Categorias exibidas nos botões do topo

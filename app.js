@@ -47,6 +47,31 @@
     categoria = b.dataset.cat; render();
     if (categoria === "kits") navCat.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  // ---------- Sobre o açougue ----------
+  const fmtHora = (h) => h.replace(/^0/, "").replace(":00", "h").replace(":", "h");
+  if (LOJA.endereco) {
+    $("#sobreTexto").textContent = LOJA.sobre || "";
+    $("#sobreExtra").textContent = LOJA.tambemTemos || "";
+    $("#diferenciais").innerHTML = (LOJA.diferenciais || []).map((d) => `<li>${d}</li>`).join("");
+    $("#infoEndereco").textContent = LOJA.endereco;
+    $("#infoMapa").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(LOJA.endereco)}`;
+    $("#infoHorarios").innerHTML = (LOJA.horarios || []).map((h) => `<li><span>${h.texto}</span><b>${fmtHora(h.abre)} às ${fmtHora(h.fecha)}</b></li>`).join("");
+    $("#infoTel").textContent = LOJA.telefone || "";
+    $("#infoCel").textContent = LOJA.celular || "";
+    $("#infoWhats").href = `https://wa.me/${LOJA.whatsapp}`;
+    // Aberto agora? (horário de Goiânia)
+    try {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false })
+        .formatToParts(new Date()).map((x) => [x.type, x.value]));
+      const dia = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday);
+      const agora = (+p.hour % 24) * 60 + +p.minute, min = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
+      const hoje = (LOJA.horarios || []).find((h) => h.dias.includes(dia));
+      const aberto = hoje && agora >= min(hoje.abre) && agora < min(hoje.fecha);
+      $("#statusLoja").textContent = aberto ? `Aberto agora · até ${fmtHora(hoje.fecha)}` : "Fechado agora";
+      $("#statusLoja").classList.add(aberto ? "aberto" : "fechado");
+    } catch (e) {}
+  } else $("#sobre").hidden = true;
+
   // Balão chamando para o catálogo de kits
   const balao = $("#balaoKits");
   if (KITS_.length) {
@@ -117,6 +142,7 @@
     $("#lista").innerHTML = filtrados.map(card).join("");
     $("#produtos").hidden = mostraKits;
     $("#banner").hidden = mostraKits;
+    $("#sobre").hidden = !LOJA.endereco || categoria !== "todos" || !!busca;
     $("#balaoKits").hidden = mostraKits || !KITS_.length;
     requestAnimationFrame(posicionaSeta);
     $("#vazioKits").hidden = !mostraKits || kits.length > 0;
