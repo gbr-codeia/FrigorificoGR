@@ -36,11 +36,17 @@
 
     <section class="banner">
       <div>
-        <h1>Cortes<br>Selecionados</h1>
-        <p>Peça online, receba fresquinho</p>
-        <a href="#produtos" class="btn-claro">Ver produtos →</a>
+        <h1>Catálogo<br>de Kits</h1>
+        <p id="bannerEntrega">Entrega grátis para toda Goiânia*</p>
+        <a href="#secKits" class="btn-claro">Ver kits →</a>
       </div>
-      <span class="selo">100%<small>FRESCO</small></span>
+      <span class="selo"><small>DESDE</small><span id="bannerDesde">2010</span></span>
+    </section>
+
+    <section id="secKits">
+      <div class="titulo-sec"><h2>Kits GR</h2><span class="sub">Economize levando o kit</span></div>
+      <div id="kitDestaque"></div>
+      <div class="kits-grade" id="kits"></div>
     </section>
 
     <section id="secDestaques">
@@ -57,7 +63,7 @@
 
   <footer class="rodape">
     <p><strong id="rodapeNome"></strong> · <span id="rodapeCidade"></span></p>
-    <p>Pedidos finalizados pelo WhatsApp</p>
+    <p>Pedidos finalizados pelo WhatsApp · *Entrega grátis: consulte condições</p>
     <details class="creditos" id="creditos" hidden><summary>Créditos das fotos</summary><ul id="listaCreditos"></ul><p>Fotos via Wikimedia Commons.</p></details>
   </footer>
 
@@ -78,6 +84,7 @@
         <h3 id="mpNome"></h3>
         <p class="preco-grande" id="mpPreco"></p>
         <p class="desc" id="mpDesc"></p>
+        <ul class="kit-itens kit-itens-modal" id="mpItens" hidden></ul>
         <div class="selos">
           <span>🔪 Corte na hora</span><span>❄️ Refrigerado</span><span>🛵 Entrega</span>
         </div>

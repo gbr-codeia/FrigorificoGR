@@ -152,3 +152,39 @@ svg { width: 22px; height: 22px; flex-shrink: 0; }
 .creditos summary { cursor: pointer; }
 .creditos ul { list-style: none; margin: 6px 0; line-height: 1.6; }
 .gramas-campo input:focus-visible { outline: none; }
+
+/* Kits */
+.titulo-sec .sub { font-size: 12px; color: var(--suave); }
+#secKits { margin-bottom: 26px; }
+.kits-grade { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 640px) { .kits-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kit-foto { aspect-ratio: 4 / 3; } }
+@media (min-width: 1000px) { .kits-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kit { background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; display: flex; flex-direction: column; cursor: pointer; }
+.kit-foto { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #1a0d0c; display: grid; place-items: center; font-size: 48px; }
+.kit-foto img { width: 100%; height: 100%; object-fit: cover; }
+.kit-num { position: absolute; left: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; background: var(--vinho); color: #fff; font: 700 18px/38px Fraunces, serif; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.kit-selo { position: absolute; right: 12px; bottom: 12px; background: #e8b84a; color: #2a1606; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+.kit-corpo { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.kit h3 { font-family: Fraunces, serif; font-size: 20px; line-height: 1.15; text-wrap: balance; }
+.kit-itens { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--suave); }
+.kit-itens li { display: flex; gap: 8px; }
+.kit-itens b { color: var(--vinho); font-weight: 700; min-width: 48px; font-variant-numeric: tabular-nums; }
+.kit-rodape { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 6px; }
+.kit-preco { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.btn-kit { flex: 0 0 auto; padding: 11px 16px; font-size: 14px; }
+.btn-kit.no-carrinho { background: #2e7d32; }
+
+/* Kit em destaque: card escuro com dourado, no estilo do catálogo */
+.kit-destaque { background: #170a09; color: #fff; margin-bottom: 14px; border: 1px solid #5a3b14; box-shadow: 0 12px 34px rgba(60, 10, 10, .35); }
+.kit-destaque .kit-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e8b84a; }
+.kit-destaque h3 { font-size: 26px; }
+.kit-destaque .kit-itens { color: #e9d9d4; font-size: 14px; }
+.kit-destaque .kit-itens b { color: #e8b84a; }
+.kit-destaque .kit-preco { color: #e8b84a; font-size: 28px; }
+.kit-destaque .btn-kit:not(.no-carrinho) { background: #e8b84a; color: #2a1606; }
+@media (min-width: 720px) {
+  .kit-destaque { flex-direction: row; }
+  .kit-destaque .kit-foto { flex: 0 0 48%; aspect-ratio: auto; min-height: 320px; }
+  .kit-destaque .kit-corpo { padding: 24px; }
+}
+.kit-itens-modal { margin: -4px 0 16px; }

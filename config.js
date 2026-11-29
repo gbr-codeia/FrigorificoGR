@@ -3,17 +3,20 @@
 // =====================================================
 const LOJA = {
   nome: "Frigorífico GR",
-  slogan: "Carne fresca. Churrasco garantido.",
+  slogan: "Qualidade, variedade e o melhor preço.",
+  desde: "2010",
   // Número do WhatsApp com DDI + DDD, só números (ex: 5511999999999)
   whatsapp: "5500000000000",
   instagram: "https://www.instagram.com/frigorificogr",
-  cidade: "Sua cidade",
-  taxaEntrega: 0, // 0 = "a combinar"
+  cidade: "Goiânia",
+  taxaEntrega: 0, // 0 = usa o texto abaixo
+  textoEntrega: "grátis para toda Goiânia (consulte condições)",
   pagamentos: ["Pix", "Dinheiro", "Cartão (na entrega)"],
 };
 
 // Categorias exibidas nos botões do topo
 const CATEGORIAS = [
+  { id: "kits", nome: "Kits", icone: "🎁" },
   { id: "bovinos", nome: "Bovinos", icone: "🥩" },
   { id: "suinos", nome: "Suínos", icone: "🐖" },
   { id: "aves", nome: "Aves", icone: "🍗" },
@@ -38,7 +41,25 @@ const PRODUTOS = [
   { id: 9, nome: "Linguiça Toscana", categoria: "churrasco", preco: 24.9, unidade: "kg", imagem: "img/linguica-toscana.jpg", destaque: true, descricao: "Tempero da casa.", credito: "Enzian44, CC BY 3.0" },
   { id: 10, nome: "Coxinha da Asa", categoria: "aves", preco: 21.9, unidade: "kg", imagem: "img/coxinha-da-asa.jpg", destaque: false, descricao: "Temperada ou natural.", credito: "Isma Morocco, CC BY-SA 4.0" },
   { id: 11, nome: "Filé de Peito", categoria: "aves", preco: 23.9, unidade: "kg", imagem: "", destaque: false, descricao: "Sem pele e sem osso." },
-  { id: 12, nome: "Kit Churrasco (10 pessoas)", categoria: "churrasco", preco: 249.9, unidade: "un", imagem: "img/kit-churrasco.jpg", destaque: false, descricao: "Picanha, linguiça, frango e costela. Consulte a composição.", credito: "Julio Cesar Martins, CC BY-SA 3.0" },
   { id: 13, nome: "Carvão 5kg", categoria: "outros", preco: 29.9, unidade: "un", imagem: "img/carvao.jpg", destaque: false, descricao: "Saco de 5 kg.", credito: "Wikimedia Commons, Attribution" },
   { id: 14, nome: "Sal Grosso 1kg", categoria: "outros", preco: 6.9, unidade: "un", imagem: "", destaque: false, descricao: "Pacote de 1 kg." },
+];
+
+// Kits (catálogo do Instagram)
+//  itens: comece cada item pelo peso/quantidade, ex: "600g Costela"
+//  destaque: true aparece no card grande no topo da seção
+//  selo: frase curta opcional no card
+const KITS = [
+  { id: 101, numero: 1, nome: "Kit 1 Econômico", preco: 129.9, imagem: "img/kit-1.jpg",
+    itens: ["500g Coxa e Sobrecoxa", "500g Costela", "500g Fígado", "500g Linguiça Fina", "500g Filé de Peito", "500g Pernil em Cubos", "500g Lombo em Bife"] },
+  { id: 102, numero: 2, nome: "Kit Semanal", preco: 182.9, imagem: "img/kit-2.jpg",
+    itens: ["600g Coxa e Sobrecoxa", "600g Bife Coxão Mole", "600g Filé de Peito de Frango", "600g Carne para Panela", "600g Linguiça Fina", "600g Carne Moída", "600g Bife de Lombo Suíno"] },
+  { id: 103, numero: 3, nome: "Kit Churrasco p/ 10 Pessoas", preco: 239.9, imagem: "img/kit-3.jpg", destaque: true, selo: "Perfeito para seu churrasco!",
+    itens: ["1kg Mandioca", "1 Pacote Pão de Alho", "700g Picanha", "700g Linguiça p/ Churrasco", "700g Cupim Grill", "700g Lombo Suíno", "700g Asinha Mostarda e Mel"] },
+  { id: 104, numero: 4, nome: "Kit Semanal Econômico Plus", preco: 159.9, imagem: "img/kit-4.jpg",
+    itens: ["600g Coxa e Sobrecoxa", "600g Costela", "600g Almôndega", "600g Linguiça Fina", "600g Filé de Peito de Frango", "600g Pernil em Cubos", "600g Lombo em Bife"] },
+  { id: 105, numero: 5, nome: "Kit Proteína", preco: 199.9, imagem: "img/kit-5.jpg",
+    itens: ["600g Bife Bovino", "600g Carne para Panela", "600g Isca para Strogonoff ou Fritar", "600g Carne Moída", "600g Costela", "600g Kibe"] },
+  { id: 106, numero: 6, nome: "Kit Churrasco", preco: 189.9, imagem: "img/kit-6.jpg", selo: "Churrasco completo!",
+    itens: ["1kg Mandioca", "1 Pacote Pão de Alho", "700g Chorizo Black ou Ancho", "700g Linguiça p/ Churrasco", "700g Fraldinha", "700g Lombo Suíno", "700g Asinha Mostarda e Mel"] },
 ];

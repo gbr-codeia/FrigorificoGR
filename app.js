@@ -9,7 +9,12 @@
   const PESOS = [250, 500, 1000, 1500, 2000]; // atalhos em gramas
   const icone = (p) => (CATEGORIAS.find((c) => c.id === p.categoria) || {}).icone || "🥩";
   const foto = (p) => (p.imagem ? `<img src="${p.imagem}" alt="${p.nome}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${icone(p)}'))">` : icone(p));
-  const porId = (id) => PRODUTOS.find((p) => p.id === id);
+  const KITS_ = (typeof KITS !== "undefined" ? KITS : []).map((k) => ({ ...k, categoria: "kits", unidade: "un" }));
+  const TODOS = [...PRODUTOS, ...KITS_];
+  const porId = (id) => TODOS.find((p) => p.id === id);
+  // "600g Costela" -> ["600g", "Costela"]
+  const partesItem = (t) => { const m = t.match(/^(\d+[.,]?\d*\s?(?:kg|g)|\d+\s+\S+)\s+(.*)$/i); return m ? [m[1], m[2]] : ["", t]; };
+  const listaItens = (k) => k.itens.map((t) => { const [q, n] = partesItem(t); return `<li><b>${q.replace(/\s*pacotes?/i, " pct")}</b>${n}</li>`; }).join("");
 
   // ---------- Estado ----------
   let carrinho = {};
@@ -25,6 +30,8 @@
   $("#slogan").textContent = LOJA.slogan;
   $("#rodapeNome").textContent = LOJA.nome;
   $("#rodapeCidade").textContent = LOJA.cidade;
+  if (LOJA.desde) $("#bannerDesde").textContent = LOJA.desde; else $("#bannerDesde").parentElement.hidden = true;
+  $("#bannerEntrega").textContent = LOJA.textoEntrega ? `Entrega ${LOJA.textoEntrega.replace(/\s*\(.*\)/, "")}*` : "Peça online, receba em casa";
   $("#linkInsta").href = LOJA.instagram;
   const comCredito = PRODUTOS.filter((p) => p.imagem && p.credito);
   $("#creditos").hidden = !comCredito.length;
@@ -55,11 +62,39 @@
       </div></article>`;
   };
 
+  // ---------- Kits ----------
+  const botaoKit = (k) => {
+    const q = carrinho[k.id];
+    return `<button class="btn btn-kit ${q ? "no-carrinho" : ""}" data-add="${k.id}">${q ? `${q} no carrinho` : "Adicionar kit"}</button>`;
+  };
+  const kitCard = (k) => `<article class="kit" data-id="${k.id}">
+      <div class="kit-foto">${foto(k)}<span class="kit-num">${k.numero}</span>${k.selo ? `<span class="kit-selo">${k.selo}</span>` : ""}</div>
+      <div class="kit-corpo">
+        <h3>${k.nome}</h3>
+        <ul class="kit-itens">${listaItens(k)}</ul>
+        <div class="kit-rodape"><span class="kit-preco">${brl(k.preco)}</span>${botaoKit(k)}</div>
+      </div></article>`;
+  const kitDestaque = (k) => `<article class="kit kit-destaque" data-id="${k.id}">
+      <div class="kit-foto">${foto(k)}<span class="kit-num">${k.numero}</span></div>
+      <div class="kit-corpo">
+        <span class="kit-eyebrow">Kit em destaque${k.selo ? ` · ${k.selo}` : ""}</span>
+        <h3>${k.nome}</h3>
+        <ul class="kit-itens">${listaItens(k)}</ul>
+        <div class="kit-rodape"><span class="kit-preco">${brl(k.preco)}</span>${botaoKit(k)}</div>
+      </div></article>`;
+
   function render() {
     navCat.querySelectorAll(".cat").forEach((b) => b.classList.toggle("ativo", b.dataset.cat === categoria));
-    const filtrados = PRODUTOS.filter((p) =>
-      (categoria === "todos" || p.categoria === categoria) && (!busca || p.nome.toLowerCase().includes(busca)));
+    const casa = (p) => !busca || [p.nome, ...(p.itens || [])].join(" ").toLowerCase().includes(busca);
+    const kits = KITS_.filter(casa);
+    const mostraKits = (categoria === "todos" || categoria === "kits") && kits.length > 0;
+    $("#secKits").hidden = !mostraKits;
+    const dest = !busca && categoria === "todos" ? kits.find((k) => k.destaque) : null;
+    $("#kitDestaque").innerHTML = dest ? kitDestaque(dest) : "";
+    $("#kits").innerHTML = kits.filter((k) => k !== dest).map(kitCard).join("");
+    const filtrados = PRODUTOS.filter((p) => (categoria === "todos" || p.categoria === categoria) && casa(p));
     $("#lista").innerHTML = filtrados.map(card).join("");
+    $("#produtos").hidden = categoria === "kits" || (filtrados.length === 0 && mostraKits);
     $("#vazio").hidden = filtrados.length > 0;
     const filtrando = categoria !== "todos" || busca;
     $("#secDestaques").hidden = filtrando;
@@ -76,7 +111,7 @@
       if (carrinho[p.id]) abrirProduto(p); else { carrinho[p.id] = 1; salvar(); render(); }
       return;
     }
-    const c = e.target.closest(".card");
+    const c = e.target.closest(".card, .kit");
     if (c) abrirProduto(porId(+c.dataset.id));
   });
 
@@ -94,9 +129,11 @@
     $("#mpPesos").hidden = p.unidade !== "kg";
     $("#mpGramas").value = "";
     $("#mpImg").innerHTML = foto(p);
-    $("#mpTag").textContent = p.destaque ? "Mais vendido" : "";
+    $("#mpTag").textContent = p.categoria === "kits" ? (p.selo || `Kit ${p.numero}`) : p.destaque ? "Mais vendido" : "";
+    $("#mpItens").hidden = !p.itens;
+    $("#mpItens").innerHTML = p.itens ? listaItens(p) : "";
     $("#mpNome").textContent = p.nome;
-    $("#mpPreco").textContent = `${brl(p.preco)} / ${p.unidade}`;
+    $("#mpPreco").textContent = p.categoria === "kits" ? brl(p.preco) : `${brl(p.preco)} / ${p.unidade}`;
     $("#mpDesc").textContent = p.descricao || "";
     atualizaMp(); abrir("#modalProduto");
   }
@@ -165,7 +202,7 @@
       `*Novo pedido - ${LOJA.nome}*`, "",
       ...linhas, "",
       `*Total estimado:* ${brl(total())}`,
-      f.tipo === "Entrega" ? `Taxa de entrega: ${LOJA.taxaEntrega ? brl(LOJA.taxaEntrega) : "a combinar"}` : null,
+      f.tipo === "Entrega" ? `Taxa de entrega: ${LOJA.taxaEntrega ? brl(LOJA.taxaEntrega) : LOJA.textoEntrega || "a combinar"}` : null,
       "",
       `*Nome:* ${f.nome}`,
       `*${f.tipo}*${f.tipo === "Entrega" ? `: ${f.endereco}` : ""}`,
