@@ -134,3 +134,15 @@ svg { width: 22px; height: 22px; flex-shrink: 0; }
 .toggle input:checked + span { background: var(--vinho); color: #fff; border-color: var(--vinho); }
 .btn-whats { background: #1faa53; margin-top: 4px; padding: 15px; }
 .btn-whats:hover { background: #178f45; }
+
+/* Escolha de peso */
+.pesos { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.pesos-label, .gramas { font-size: 13px; font-weight: 600; }
+.gramas { margin-top: 6px; color: var(--suave); font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 9px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--borda); font-size: 14px; font-weight: 600; }
+.chip.ativo { background: var(--vinho); border-color: var(--vinho); color: #fff; }
+.gramas-campo { display: flex; align-items: center; background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 0 14px; }
+.gramas-campo:focus-within { border-color: var(--vinho); }
+.gramas-campo input { flex: 1; border: 0; outline: 0; background: transparent; padding: 12px 0; font-size: 15px; min-width: 0; }
+.gramas-campo b { color: var(--suave); font-weight: 600; }

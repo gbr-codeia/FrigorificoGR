@@ -1,8 +1,12 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  const passo = (p) => (p.unidade === "kg" ? 0.5 : 1);
-  const fmtQtd = (p, q) => (p.unidade === "kg" ? `${String(q).replace(".", ",")} kg` : `${q} un`);
+  const passo = (p) => (p.unidade === "kg" ? 0.1 : 1); // kg: 100 g por clique
+  const arred = (q) => Math.round(q * 1000) / 1000;
+  const fmtKg = (q) => (q < 1 ? `${Math.round(q * 1000)} g` : `${q.toLocaleString("pt-BR", { maximumFractionDigits: 3 })} kg`);
+  const fmtQtd = (p, q) => (p.unidade === "kg" ? fmtKg(q) : `${q} un`);
+  const fmtCurto = (p, q) => (p.unidade !== "kg" ? q : q < 1 ? `${Math.round(q * 1000)}g` : q.toLocaleString("pt-BR", { maximumFractionDigits: 2 }));
+  const PESOS = [250, 500, 1000, 1500, 2000]; // atalhos em gramas
   const icone = (p) => (CATEGORIAS.find((c) => c.id === p.categoria) || {}).icone || "🥩";
   const foto = (p) => (p.imagem ? `<img src="${p.imagem}" alt="${p.nome}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${icone(p)}'))">` : icone(p));
   const porId = (id) => PRODUTOS.find((p) => p.id === id);
@@ -43,7 +47,7 @@
         <h4>${p.nome}</h4>
         <div class="card-rodape">
           <span class="preco">${brl(p.preco)}<small>/${p.unidade}</small></span>
-          <button class="add ${q ? "no-carrinho" : ""}" data-add="${p.id}" aria-label="Adicionar">${q ? (p.unidade === "kg" ? String(q).replace(".", ",") : q) : "+"}</button>
+          <button class="add ${q ? "no-carrinho" : ""}" data-add="${p.id}" aria-label="Adicionar">${q ? fmtCurto(p, q) : "+"}</button>
         </div>
       </div></article>`;
   };
@@ -64,16 +68,18 @@
 
   document.addEventListener("click", (e) => {
     const add = e.target.closest("[data-add]");
-    if (add) { e.stopPropagation(); const p = porId(+add.dataset.add); alterar(p, passo(p) * (p.unidade === "kg" ? 2 : 1), !carrinho[p.id]); return; }
+    if (add) {
+      e.stopPropagation(); const p = porId(+add.dataset.add);
+      if (carrinho[p.id]) abrirProduto(p); else { carrinho[p.id] = 1; salvar(); render(); }
+      return;
+    }
     const c = e.target.closest(".card");
     if (c) abrirProduto(porId(+c.dataset.id));
   });
 
-  // Adiciona/remove (no "+" rápido: 1 kg ou 1 un na primeira vez, depois passo normal)
-  function alterar(p, delta, primeira) {
-    const atual = carrinho[p.id] || 0;
-    let novo = primeira ? delta : atual + (delta > 0 ? passo(p) : -passo(p));
-    novo = Math.round(novo * 10) / 10;
+  // + / − no carrinho (kg: 100 g por clique)
+  function alterar(p, sinal) {
+    const novo = arred((carrinho[p.id] || 0) + sinal * passo(p));
     if (novo <= 0) delete carrinho[p.id]; else carrinho[p.id] = novo;
     salvar(); render();
   }
@@ -81,7 +87,9 @@
   // ---------- Modal produto ----------
   let mp = null, mpQtd = 1;
   function abrirProduto(p) {
-    mp = p; mpQtd = carrinho[p.id] || (p.unidade === "kg" ? 1 : 1);
+    mp = p; mpQtd = carrinho[p.id] || 1;
+    $("#mpPesos").hidden = p.unidade !== "kg";
+    $("#mpGramas").value = "";
     $("#mpImg").innerHTML = foto(p);
     $("#mpTag").textContent = p.destaque ? "Mais vendido" : "";
     $("#mpNome").textContent = p.nome;
@@ -91,10 +99,20 @@
   }
   function atualizaMp() {
     $("#mpQtd").textContent = fmtQtd(mp, mpQtd);
+    $("#mpChips").innerHTML = PESOS.map((g) =>
+      `<button type="button" class="chip ${Math.round(mpQtd * 1000) === g ? "ativo" : ""}" data-g="${g}">${fmtKg(g / 1000)}</button>`).join("");
     $("#mpAdd").textContent = `${carrinho[mp.id] ? "Atualizar" : "Adicionar"} · ${brl(mp.preco * mpQtd)}`;
   }
-  $("#mpMenos").onclick = () => { mpQtd = Math.max(passo(mp), Math.round((mpQtd - passo(mp)) * 10) / 10); atualizaMp(); };
-  $("#mpMais").onclick = () => { mpQtd = Math.round((mpQtd + passo(mp)) * 10) / 10; atualizaMp(); };
+  $("#mpMenos").onclick = () => { mpQtd = Math.max(passo(mp), arred(mpQtd - passo(mp))); $("#mpGramas").value = ""; atualizaMp(); };
+  $("#mpMais").onclick = () => { mpQtd = arred(mpQtd + passo(mp)); $("#mpGramas").value = ""; atualizaMp(); };
+  $("#mpChips").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-g]"); if (!c) return;
+    mpQtd = +c.dataset.g / 1000; $("#mpGramas").value = ""; atualizaMp();
+  });
+  $("#mpGramas").addEventListener("input", (e) => {
+    const g = Math.round(+e.target.value);
+    if (g >= 50 && g <= 50000) { mpQtd = g / 1000; atualizaMp(); }
+  });
   $("#mpAdd").onclick = () => { carrinho[mp.id] = mpQtd; salvar(); render(); fechar(); };
 
   // ---------- Carrinho ----------
