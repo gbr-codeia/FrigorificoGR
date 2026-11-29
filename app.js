@@ -41,7 +41,7 @@
   // ---------- Categorias ----------
   const cats = [{ id: "todos", nome: "Todos", icone: "🛒" }, ...CATEGORIAS];
   const navCat = $("#categorias");
-  navCat.innerHTML = cats.map((c) => `<button class="cat" data-cat="${c.id}"><i>${c.icone}</i>${c.nome}</button>`).join("");
+  navCat.innerHTML = cats.map((c) => `<button class="cat${c.chamada ? " cat-chamada" : ""}" data-cat="${c.id}"><i>${c.icone}${c.chamada ? `<span class="cat-tag">${c.chamada}</span>` : ""}</i>${c.nome}</button>`).join("");
   navCat.addEventListener("click", (e) => {
     const b = e.target.closest(".cat"); if (!b) return;
     categoria = b.dataset.cat; render();

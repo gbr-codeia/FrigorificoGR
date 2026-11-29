@@ -16,7 +16,7 @@ const LOJA = {
 
 // Categorias exibidas nos botões do topo
 const CATEGORIAS = [
-  { id: "kits", nome: "Kits", icone: "🎁" },
+  { id: "kits", nome: "Kits", icone: "🎁", chamada: "Ofertas" }, // chamada: etiqueta de destaque no balão
   { id: "bovinos", nome: "Bovinos", icone: "🥩" },
   { id: "suinos", nome: "Suínos", icone: "🐖" },
   { id: "aves", nome: "Aves", icone: "🍗" },
